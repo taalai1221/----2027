@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ёлка желаний 2027</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100svh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 209, 102, 0.16), transparent 36%),
+        radial-gradient(circle at 16% 80%, rgba(255, 77, 109, 0.16), transparent 44%),
+        radial-gradient(circle at 86% 72%, rgba(76, 201, 240, 0.16), transparent 42%),
+        linear-gradient(175deg, #060d1f 0%, #0d1f3a 52%, #050914 100%);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Слой анимированных новогодних смайликов на фоне */
+    .emoji-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-emoji {
+      position: absolute;
+      bottom: -12vh;
+      left: var(--x, 50%);
+      font-size: var(--size, 24px);
+      opacity: 0;
+      filter: drop-shadow(0 0 10px rgba(255, 230, 160, 0.25));
+      animation: floatEmoji var(--dur, 16s) linear var(--delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatEmoji {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--alpha, 0.42);
+      }
+      50% {
+        transform: translate3d(var(--drift, 26px), -56vh, 0) rotate(var(--rot, 140deg)) scale(1.05);
+        opacity: var(--alpha, 0.42);
+      }
+      88% {
+        opacity: var(--alpha, 0.35);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 26px) * -0.4), -118vh, 0) rotate(calc(var(--rot, 140deg) * 1.6)) scale(0.92);
+        opacity: 0;
+      }
+    }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app,
+    .header,
+    .top-row,
+    .header-actions,
+    .bottom-bar,
+    .modal-card,
+    .letter {
+      min-width: 0;
+    }
+
+    /* Анимированный 2027 */
+    .year-2027 {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      background: linear-gradient(120deg, #ffe699, #ff4d6d, #4cc9f0, #ffd166);
+      background-size: 240% 240%;
+      color: #091122;
+      box-shadow: 0 0 22px rgba(255, 209, 102, 0.48), 0 0 36px rgba(76, 201, 240, 0.22);
+      animation: yearShift 3.6s ease infinite, yearBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes yearShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes yearBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.05); }
+    }
+
+    /* Конверт */
+    .envelope-screen {
+      position: relative;
+      z-index: 5;
+      min-height: 100svh;
+      min-height: 100dvh;
+      padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+    }
+
+    .envelope-card {
+      position: relative;
+      width: min(100%, 400px);
+      min-height: 276px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      background: linear-gradient(165deg, #981f39, #4d0b1a);
+      border: 1px solid rgba(255, 215, 130, 0.45);
+      border-radius: clamp(18px, 5vw, 26px);
+      padding: clamp(24px, 6vw, 36px) clamp(14px, 4vw, 22px) clamp(18px, 5vw, 26px);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 132px;
+      background: linear-gradient(180deg, #b82c4a, #73162a);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      z-index: 4;
+    }
+
+    .envelope-seal {
+      position: absolute;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #fff0b3, #d49b27);
+      color: #351105;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 22px rgba(255, 215, 130, 0.55);
+      z-index: 5;
+      animation: sealPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.08); }
+    }
+
+    .envelope-front {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      margin-top: clamp(68px, 22vw, 122px);
+    }
+
+    .envelope-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffeec2;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .envelope-tap {
+      width: 100%;
+      min-height: 44px;
+      padding: 13px 16px;
+      border: 1px solid rgba(255, 224, 150, 0.45);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff6dc;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .letter {
+      position: relative;
+      z-index: 2;
+      display: none;
+      background: linear-gradient(180deg, #fffcf5, #f2e4cc);
+      color: #1e293b;
+      border-radius: 18px;
+      padding: clamp(14px, 4vw, 22px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      overflow-wrap: anywhere;
+      animation: letterPop 0.45s ease forwards;
+    }
+
+    @keyframes letterPop {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .envelope-card.is-open .envelope-flap {
+      transform: rotateX(175deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope-card.is-open .envelope-seal,
+    .envelope-card.is-open .envelope-front {
+      display: none;
+    }
+
+    .envelope-card.is-open .letter {
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #8b1e34;
+      background: rgba(139, 30, 52, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .letter h2 {
+      margin-top: 10px;
+      font-size: clamp(18px, 5vw, 22px);
+      line-height: 1.25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .letter .intro {
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #475569;
+    }
+
+    .steps {
+      list-style: none;
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+      font-size: clamp(13px, 3.6vw, 14.5px);
+      line-height: 1.45;
+    }
+
+    .open-tree-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1d6b43, #0b331e);
+      color: #fff7e0;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Основной экран */
+    .app {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: min(100%, 720px);
+      min-height: 100svh;
+      min-height: 100dvh;
+      margin-inline: auto;
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-rows: auto minmax(220px, 1fr) auto;
+      gap: clamp(8px, 2vh, 14px);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(9, 18, 38, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: clamp(18px, 4.8vw, 25px);
+      line-height: 1.15;
+      letter-spacing: 0.3px;
+      overflow-wrap: anywhere;
+    }
+
+    .header p {
+      font-size: clamp(11.5px, 3.2vw, 13.5px);
+      color: #cbd5e1;
+    }
+
+    .ghost-btn {
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .tree-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      container-type: size;
+    }
+
+    .tree-glow {
+      position: absolute;
+      width: min(92vw, 540px);
+      height: min(115vw, 700px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 224, 130, 0.2), transparent 45%),
+        radial-gradient(circle at 50% 65%, rgba(34, 150, 92, 0.2), transparent 65%);
+      filter: blur(28px);
+      pointer-events: none;
+    }
+
+    .tree-container {
+      position: relative;
+      aspect-ratio: 600 / 840;
+      width: min(100%, 600px);
+      height: auto;
+      max-height: 100%;
+    }
+
+    @supports (width: 100cqi) {
+      .tree-container {
+        width: min(100cqi, calc(100cqh * 600 / 840), 600px);
+        height: auto;
+      }
+    }
+
+    .tree-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.6));
+    }
+
+    .tree-star {
+      transform-origin: 300px 70px;
+      animation: starSpinGlow 4.5s ease-in-out infinite;
+    }
+
+    @keyframes starSpinGlow {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.09) rotate(4deg); }
+    }
+
+    .bulbs circle {
+      animation: twinkle 2.1s infinite ease-in-out alternate;
+    }
+
+    .bulbs circle:nth-child(2n) {
+      animation-delay: 0.65s;
+    }
+
+    .bulbs circle:nth-child(3n) {
+      animation-delay: 1.3s;
+    }
+
+    .ornaments-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ornament {
+      position: absolute;
+      width: var(--ball-size, 22px);
+      height: var(--ball-size, 22px);
+      border-radius: 50%;
+      border: none;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      background: radial-gradient(circle at 30% 25%, #ffffff 0%, var(--ball-color) 42%, #060a12 135%);
+      box-shadow: 0 0 12px var(--ball-color), 0 5px 12px rgba(0, 0, 0, 0.52);
+      transition: transform 0.2s ease;
+    }
+
+    .ornament:hover {
+      transform: translate(-50%, -50%) scale(1.35);
+      z-index: 5;
+    }
+
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .main-btn {
+      min-height: 46px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffe082, #ff9f1c, #ff4d6d);
+      background-size: 180% 180%;
+      color: #0b1120;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(255, 115, 100, 0.35);
+      animation: yearShift 4s ease infinite;
+      touch-action: manipulation;
+    }
+
+    .secondary-btn {
+      min-height: 46px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(100%, 360px);
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      background: #121d36;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: clamp(16px, 4.5vw, 22px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow-wrap: anywhere;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    .modal-card h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    form label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    form input,
+    form textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #091122;
+      color: #fff;
+      font-size: 14px;
+      resize: none;
+    }
+
+    .colors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-dot.active {
+      border-color: #fff;
+      transform: scale(1.12);
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 18px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: #4cc9f0;
+      color: #081224;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .view-card {
+      text-align: center;
+    }
+
+    .view-ball {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--ball-color, #ffd166) 42%, #090d16 125%);
+      box-shadow: 0 0 22px var(--ball-color, #ffd166);
+    }
+
+    #viewWish {
+      margin-top: 10px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: max(84px, calc(76px + env(safe-area-inset-bottom)));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 30;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+
+    @media (max-width: 430px) {
+      .top-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .ghost-btn {
+        width: 100%;
+        padding: 9px 8px;
+        font-size: 12px;
+      }
+
+      .bottom-bar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .main-btn {
+        font-size: 15px;
+        padding: 13px 14px;
+      }
+
+      .secondary-btn {
+        padding: 12px 14px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app {
+        grid-template-rows: auto minmax(260px, auto) auto;
+        min-height: auto;
+      }
+
+      .tree-container {
+        width: min(76vw, 420px);
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="emoji-bg" id="emojiBg" aria-hidden="true"></div>
+  <canvas id="snow"></canvas>
+
+  <!-- Положи свой файл music.mp3 рядом с index.html и поменяй src при необходимости -->
+  <audio id="bgMusic" src="Sia - Snowman (Музыкальные новинки 2017).mp3" autoplay loop preload="auto"></audio>
+
+  <section class="envelope-screen" id="envelopeScreen">
+    <div class="envelope-card" id="envelopeCard">
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">✨ 2027 ✨</div>
+
+      <div class="letter" id="letterContent">
+        <span class="badge">Инструкция</span>
+        <h2>Ёлка желаний <span class="year-2027">2027 🎆</span></h2>
+        <p class="intro">
+          Это общая новогодняя ёлка, где каждый может оставить пожелание на 2027 год в виде шарика.
+        </p>
+        <ul class="steps">
+          <li>1. Как добавить свой шарик: нажми «+ Повесить шарик», введи имя, пожелание и выбери цвет.</li>
+          <li>2. Как прочитать другие: нажми на любой шарик на ёлке, и откроется карточка с желанием.</li>
+          <li>3. Можно поделиться ссылкой в сторис, чтобы друзья тоже добавили свои шарики.</li>
+        </ul>
+        <button type="button" class="open-tree-btn" id="openTreeBtn">Открыть ёлку</button>
+      </div>
+
+      <div class="envelope-front" id="envelopeFront">
+        <p class="envelope-title">Новогоднее приглашение</p>
+        <button type="button" class="envelope-tap" id="openEnvelopeBtn">
+          Нажми на конверт, чтобы открыть
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="app hidden" id="mainApp">
+    <header class="header">
+      <div class="top-row">
+        <div class="title-wrap">
+          <div class="title-line">
+            <h1>Ёлка желаний</h1>
+            <span class="year-2027">2027 ✨</span>
+          </div>
+          <p id="counterText">Шариков на ёлке: 0</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="ghost-btn" id="musicBtn">Звук: вкл</button>
+          <button type="button" class="ghost-btn" id="shareBtn">Поделиться</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="tree-stage">
+      <div class="tree-glow"></div>
+
+      <div class="tree-container" id="treeContainer">
+        <svg class="tree-svg" viewBox="0 0 600 840" aria-hidden="true">
+          <defs>
+            <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#241209" />
+              <stop offset="38%" stop-color="#6f4325" />
+              <stop offset="72%" stop-color="#4a2b17" />
+              <stop offset="100%" stop-color="#1c0d06" />
+            </linearGradient>
+            <linearGradient id="pineDeep" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#134e31" />
+              <stop offset="100%" stop-color="#051c11" />
+            </linearGradient>
+            <linearGradient id="pineMid" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#248050" />
+              <stop offset="65%" stop-color="#11492c" />
+              <stop offset="100%" stop-color="#072515" />
+            </linearGradient>
+            <linearGradient id="pineBright" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3cb875" />
+              <stop offset="100%" stop-color="#125231" />
+            </linearGradient>
+            <linearGradient id="tinselGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffd166" />
+              <stop offset="50%" stop-color="#fff6d6" />
+              <stop offset="100%" stop-color="#f77f00" />
+            </linearGradient>
+            <radialGradient id="starGrad" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="45%" stop-color="#ffe082" />
+              <stop offset="100%" stop-color="#f77f00" />
+            </radialGradient>
+            <filter id="softGlow" x="-45%" y="-45%" width="190%" height="190%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Подставка и снег у корней -->
+          <ellipse cx="300" cy="806" rx="235" ry="28" fill="rgba(225,242,255,0.14)" />
+          <ellipse cx="300" cy="800" rx="168" ry="20" fill="rgba(0,0,0,0.58)" />
+          <rect x="270" y="724" width="60" height="80" rx="12" fill="url(#trunkGrad)" />
+
+          <!-- Глубокие ярусы хвои -->
+          <path d="M300 568 L12 744 Q74 762 124 742 Q186 768 248 744 Q300 764 352 744 Q414 768 476 742 Q526 762 588 744 Z" fill="url(#pineDeep)" />
+          <path d="M300 472 L44 648 Q102 666 152 644 Q220 670 300 646 Q380 670 448 644 Q498 666 556 648 Z" fill="url(#pineDeep)" />
+          <path d="M300 382 L82 554 Q138 572 186 550 Q246 574 300 552 Q354 574 414 550 Q462 572 518 554 Z" fill="url(#pineDeep)" />
+          <path d="M300 298 L116 460 Q166 476 212 458 Q260 478 300 460 Q340 478 388 458 Q434 476 484 460 Z" fill="url(#pineDeep)" />
+          <path d="M300 218 L150 370 Q194 384 232 368 Q270 386 300 370 Q330 386 368 368 Q406 384 450 370 Z" fill="url(#pineDeep)" />
+          <path d="M300 142 L182 280 Q220 294 252 278 Q278 292 300 280 Q322 292 348 278 Q380 294 418 280 Z" fill="url(#pineDeep)" />
+          <path d="M300 72 L216 190 Q248 204 274 190 Q288 200 300 190 Q312 200 326 190 Q352 204 384 190 Z" fill="url(#pineDeep)" />
+
+          <!-- Объёмные передние ветви -->
+          <path d="M300 588 L38 732 Q98 730 146 748 Q216 726 300 746 Q384 726 454 748 Q502 730 562 732 Z" fill="url(#pineMid)" />
+          <path d="M300 490 L70 636 Q124 632 170 648 Q234 628 300 646 Q366 628 430 648 Q476 632 530 636 Z" fill="url(#pineMid)" />
+          <path d="M300 398 L104 542 Q154 538 198 554 Q252 536 300 552 Q348 536 402 554 Q446 538 496 542 Z" fill="url(#pineMid)" />
+          <path d="M300 312 L138 448 Q182 444 220 458 Q262 442 300 456 Q338 442 380 458 Q418 444 462 448 Z" fill="url(#pineMid)" />
+          <path d="M300 230 L170 358 Q208 354 240 368 Q272 352 300 366 Q328 352 360 368 Q392 354 430 358 Z" fill="url(#pineBright)" />
+          <path d="M300 154 L200 270 Q232 266 258 278 Q280 264 300 276 Q320 264 342 278 Q368 266 400 270 Z" fill="url(#pineBright)" />
+          <path d="M300 82 L230 184 Q256 180 276 192 Q288 180 300 190 Q312 180 324 192 Q344 180 370 184 Z" fill="url(#pineBright)" />
+
+          <!-- Иней и фактурные штрихи хвои -->
+          <g stroke="rgba(255,255,255,0.28)" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M52 726 Q110 712 164 728 M436 728 Q490 712 548 726" />
+            <path d="M84 628 Q138 614 190 630 M410 630 Q462 614 516 628" />
+            <path d="M120 534 Q170 520 214 534 M386 534 Q430 520 480 534" />
+            <path d="M154 440 Q200 428 234 440 M366 440 Q400 428 446 440" />
+            <path d="M186 350 Q224 340 250 350 M350 350 Q376 340 414 350" />
+          </g>
+
+          <!-- Золотой дождик и гирлянда -->
+          <g stroke="url(#tinselGrad)" stroke-width="3" fill="none" stroke-dasharray="10 7" opacity="0.72">
+            <path d="M226 246 Q300 288 374 248" />
+            <path d="M182 342 Q300 400 418 344" />
+            <path d="M142 442 Q300 510 458 444" />
+            <path d="M104 548 Q300 624 496 550" />
+            <path d="M68 656 Q300 740 532 658" />
+          </g>
+
+          <g class="bulbs" filter="url(#softGlow)">
+            <circle cx="246" cy="260" r="5.5" fill="#ffd166" />
+            <circle cx="300" cy="272" r="5.5" fill="#ff4d6d" />
+            <circle cx="354" cy="260" r="5.5" fill="#4cc9f0" />
+            <circle cx="206" cy="358" r="6" fill="#80ed99" />
+            <circle cx="268" cy="378" r="6" fill="#ffd166" />
+            <circle cx="332" cy="378" r="6" fill="#ff758f" />
+            <circle cx="394" cy="359" r="6" fill="#ffd166" />
+            <circle cx="168" cy="462" r="6.5" fill="#4cc9f0" />
+            <circle cx="234" cy="482" r="6.5" fill="#ffd166" />
+            <circle cx="300" cy="488" r="6.5" fill="#ff4d6d" />
+            <circle cx="366" cy="482" r="6.5" fill="#80ed99" />
+            <circle cx="432" cy="464" r="6.5" fill="#ffd166" />
+            <circle cx="132" cy="568" r="6.5" fill="#ff4d6d" />
+            <circle cx="208" cy="592" r="6.5" fill="#ffd166" />
+            <circle cx="284" cy="602" r="6.5" fill="#4cc9f0" />
+            <circle cx="360" cy="596" r="6.5" fill="#ffd166" />
+            <circle cx="440" cy="576" r="6.5" fill="#80ed99" />
+            <circle cx="102" cy="676" r="7" fill="#ffd166" />
+            <circle cx="192" cy="702" r="7" fill="#4cc9f0" />
+            <circle cx="300" cy="712" r="7" fill="#ff758f" />
+            <circle cx="408" cy="702" r="7" fill="#ffd166" />
+            <circle cx="498" cy="676" r="7" fill="#80ed99" />
+          </g>
+
+          <polygon
+            class="tree-star"
+            filter="url(#softGlow)"
+            fill="url(#starGrad)"
+            points="300,12 319,53 364,57 330,86 340,130 300,106 260,130 270,86 236,57 281,53"
+          />
+        </svg>
+
+        <div class="ornaments-layer" id="ornamentsLayer"></div>
+      </div>
+    </section>
+
+    <div class="bottom-bar">
+      <button type="button" class="main-btn" id="openFormBtn">+ Повесить шарик</button>
+      <button type="button" class="secondary-btn" id="reopenEnvelopeBtn">Инструкция</button>
+    </div>
+  </main>
+
+  <div class="modal hidden" id="formModal">
+    <div class="modal-card">
+      <button type="button" class="close-btn" id="closeFormBtn">×</button>
+      <h2>Новое желание</h2>
+      <form id="wishForm">
+        <label for="nameInput">Имя</label>
+        <input type="text" id="nameInput" maxlength="20" placeholder="Напиши свое имя..." required />
+
+        <label for="wishInput">Пожелание на 2027</label>
+        <textarea id="wishInput" maxlength="120" rows="3" placeholder="Напиши что-нибудь тёплое..." required></textarea>
+
+        <label>Цвет шарика</label>
+        <div class="colors" id="colorPicker">
+          <button type="button" class="color-dot active" data-color="#ff4d6d" style="background:#ff4d6d"></button>
+          <button type="button" class="color-dot" data-color="#ffd166" style="background:#ffd166"></button>
+          <button type="button" class="color-dot" data-color="#4cc9f0" style="background:#4cc9f0"></button>
+          <button type="button" class="color-dot" data-color="#c77dff" style="background:#c77dff"></button>
+          <button type="button" class="color-dot" data-color="#80ed99" style="background:#80ed99"></button>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitWishBtn">Повесить на ёлку</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="viewModal">
+    <div class="modal-card view-card">
+      <button type="button" class="close-btn" id="closeViewBtn">×</button>
+      <div class="view-ball" id="viewBall"></div>
+      <h3 id="viewName"></h3>
+      <p id="viewWish"></p>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast">Ссылка скопирована</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // Генерация анимированных новогодних смайликов на фоне
+    const emojiBg = document.getElementById("emojiBg");
+    const festiveEmojis = ["🎄", "❄️", "✨", "🎁", "🥂", "🎆", "🔔", "⛄", "🌟"];
+
+    function initEmojiBackground() {
+      const total = window.innerWidth < 480 ? 22 : 34;
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < total; i++) {
+        const el = document.createElement("span");
+        el.className = "bg-emoji";
+        el.textContent = festiveEmojis[i % festiveEmojis.length];
+        el.style.setProperty("--x", `${(Math.random() * 96 + 2).toFixed(1)}%`);
+        el.style.setProperty("--size", `${(Math.random() * 18 + 18).toFixed(0)}px`);
+        el.style.setProperty("--dur", `${(Math.random() * 11 + 12).toFixed(1)}s`);
+        el.style.setProperty("--delay", `${(-Math.random() * 18).toFixed(1)}s`);
+        el.style.setProperty("--drift", `${((Math.random() - 0.5) * 90).toFixed(0)}px`);
+        el.style.setProperty("--rot", `${((Math.random() - 0.5) * 260).toFixed(0)}deg`);
+        el.style.setProperty("--alpha", `${(Math.random() * 0.25 + 0.22).toFixed(2)}`);
+        fragment.appendChild(el);
+      }
+      emojiBg.replaceChildren(fragment);
+    }
+    initEmojiBackground();
+
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+
+    const envelopeScreen = document.getElementById("envelopeScreen");
+    const envelopeCard = document.getElementById("envelopeCard");
+    const openEnvelopeBtn = document.getElementById("openEnvelopeBtn");
+    const openTreeBtn = document.getElementById("openTreeBtn");
+    const reopenEnvelopeBtn = document.getElementById("reopenEnvelopeBtn");
+    const mainApp = document.getElementById("mainApp");
+
+    const ornamentsLayer = document.getElementById("ornamentsLayer");
+    const counterText = document.getElementById("counterText");
+    const shareBtn = document.getElementById("shareBtn");
+    const toast = document.getElementById("toast");
+
+    const openFormBtn = document.getElementById("openFormBtn");
+    const closeFormBtn = document.getElementById("closeFormBtn");
+    const formModal = document.getElementById("formModal");
+    const wishForm = document.getElementById("wishForm");
+    const submitWishBtn = document.getElementById("submitWishBtn");
+
+    const viewModal = document.getElementById("viewModal");
+    const closeViewBtn = document.getElementById("closeViewBtn");
+    const viewBall = document.getElementById("viewBall");
+    const viewName = document.getElementById("viewName");
+    const viewWish = document.getElementById("viewWish");
+
+    const colorDots = document.querySelectorAll(".color-dot");
+    let selectedColor = "#ff4d6d";
+
+    let userMuted = false;
+    let musicStarted = false;
+
+    function updateMusicBtn() {
+      const playing = !bgMusic.paused && !userMuted;
+      musicBtn.textContent = playing ? "Звук: вкл" : "Звук: выкл";
+    }
+
+    function fadeInMusic(targetVolume = 0.35) {
+      if (userMuted) return;
+      bgMusic.volume = Math.min(bgMusic.volume, 0.02);
+      const promise = bgMusic.play();
+      if (!promise) return;
+
+      promise
+        .then(() => {
+          musicStarted = true;
+          updateMusicBtn();
+          const step = () => {
+            if (userMuted || bgMusic.paused) return;
+            if (bgMusic.volume < targetVolume) {
+              bgMusic.volume = Math.min(targetVolume, bgMusic.volume + 0.03);
+              requestAnimationFrame(step);
+            }
+          };
+          requestAnimationFrame(step);
+        })
+        .catch(() => {
+          updateMusicBtn();
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      fadeInMusic(0.35);
+    });
+
+    function handleFirstInteraction(e) {
+      if (e.target === musicBtn) return;
+      if (!musicStarted && !userMuted) {
+        fadeInMusic(0.35);
+      }
+      document.removeEventListener("pointerdown", handleFirstInteraction);
+    }
+    document.addEventListener("pointerdown", handleFirstInteraction);
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgMusic.paused || userMuted) {
+        userMuted = false;
+        fadeInMusic(0.35);
+      } else {
+        userMuted = true;
+        bgMusic.pause();
+        updateMusicBtn();
+      }
+    });
+
+    // Firebase Firestore (проект new-year-2027-a6618)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsIb2xx2Px0W3sf_usCD-yweGRK1QH51A",
+      authDomain: "new-year-2027-a6618.firebaseapp.com",
+      projectId: "new-year-2027-a6618",
+      storageBucket: "new-year-2027-a6618.firebasestorage.app",
+      messagingSenderId: "85227474683",
+      appId: "1:85227474683:web:80f555f760ea600ddaaa5e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const wishesCol = collection(db, "wishes_2027");
+
+    const STORAGE_KEY = "ny_tree_2027_final_v1";
+    let wishes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    openEnvelopeBtn.addEventListener("click", () => {
+      envelopeCard.classList.add("is-open");
+      fadeInMusic(0.35);
+    });
+
+    openTreeBtn.addEventListener("click", () => {
+      envelopeScreen.classList.add("hidden");
+      mainApp.classList.remove("hidden");
+      fadeInMusic(0.35);
+    });
+
+    reopenEnvelopeBtn.addEventListener("click", () => {
+      envelopeCard.classList.remove("is-open");
+      mainApp.classList.add("hidden");
+      envelopeScreen.classList.remove("hidden");
+    });
+
+    colorDots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        colorDots.forEach((d) => d.classList.remove("active"));
+        dot.classList.add("active");
+        selectedColor = dot.dataset.color;
+      });
+    });
+
+    openFormBtn.addEventListener("click", () => formModal.classList.remove("hidden"));
+    closeFormBtn.addEventListener("click", () => formModal.classList.add("hidden"));
+    closeViewBtn.addEventListener("click", () => viewModal.classList.add("hidden"));
+
+    formModal.addEventListener("click", (e) => {
+      if (e.target === formModal) formModal.classList.add("hidden");
+    });
+    viewModal.addEventListener("click", (e) => {
+      if (e.target === viewModal) viewModal.classList.add("hidden");
+    });
+
+    function getBallSize(count) {
+      if (count > 1000) return 8;
+      if (count > 300) return 12;
+      if (count > 80) return 16;
+      return 22;
+    }
+
+    function getTreePoint() {
+      const y = 17 + Math.random() * 68;
+      const progress = (y - 12) / 76;
+      const maxHalfWidth = 5 + progress * 39;
+      const x = 50 + (Math.random() * 2 - 1) * maxHalfWidth;
+      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+    }
+
+    function renderOrnaments() {
+      ornamentsLayer.innerHTML = "";
+      counterText.textContent = `Шариков на ёлке: ${wishes.length}`;
+      const ballSize = getBallSize(wishes.length);
+
+      wishes.forEach((item) => {
+        const ball = document.createElement("button");
+        ball.type = "button";
+        ball.className = "ornament";
+        ball.style.left = `${item.x}%`;
+        ball.style.top = `${item.y}%`;
+        ball.style.setProperty("--ball-color", item.color);
+        ball.style.setProperty("--ball-size", `${ballSize}px`);
+        ball.title = item.name;
+
+        ball.addEventListener("click", () => {
+          viewBall.style.setProperty("--ball-color", item.color);
+          viewName.textContent = item.name;
+          viewWish.textContent = item.wish;
+          viewModal.classList.remove("hidden");
+        });
+
+        ornamentsLayer.appendChild(ball);
+      });
+    }
+
+    // Реал-тайм подписка на общую ёлку в Firestore
+    const wishesQuery = query(wishesCol, orderBy("createdAt", "asc"));
+    onSnapshot(
+      wishesQuery,
+      (snapshot) => {
+        wishes = snapshot.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            name: data.name || "Гость",
+            wish: data.wish || "",
+            color: data.color || "#ffd166",
+            x: typeof data.x === "number" ? data.x : 50,
+            y: typeof data.y === "number" ? data.y : 50
+          };
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes));
+        renderOrnaments();
+      },
+      (error) => {
+        console.error("Firestore onSnapshot error:", error);
+        showToast("Нет связи с базой — показан кэш");
+      }
+    );
+
+    wishForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("nameInput").value.trim();
+      const wish = document.getElementById("wishInput").value.trim();
+      if (!name || !wish) return;
+
+      const pos = getTreePoint();
+      const newWish = {
+        name,
+        wish,
+        color: selectedColor,
+        x: pos.x,
+        y: pos.y
+      };
+
+      submitWishBtn.disabled = true;
+      try {
+        await addDoc(wishesCol, {
+          ...newWish,
+          createdAt: serverTimestamp()
+        });
+        wishForm.reset();
+        formModal.classList.add("hidden");
+        showToast("Шарик повешен на общую ёлку ✨");
+      } catch (error) {
+        console.error("Firestore addDoc error:", error);
+        wishes.push(newWish);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes));
+        renderOrnaments();
+        wishForm.reset();
+        formModal.classList.add("hidden");
+        showToast("Сохранено локально (проверь правила Firestore)");
+      } finally {
+        submitWishBtn.disabled = false;
+      }
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "Ёлка желаний 2027", url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        showToast("Ссылка скопирована — кидай в сторис");
+      } catch {
+        showToast("Скопируй ссылку из адресной строки");
+      }
+    });
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.remove("hidden");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    renderOrnaments();
+
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes;
+
+    function initSnow() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 105 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.5 + 0.8,
+        speed: Math.random() * 1.15 + 0.4,
+        drift: Math.random() * 0.65 + 0.2
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      for (const f of flakes) {
+        f.y += f.speed;
+        f.x += Math.sin(f.y * 0.01) * f.drift;
+        if (f.y > h) {
+          f.y = -6;
+          f.x = Math.random() * w;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", initSnow);
+    initSnow();
+    drawSnow();
+  </script>
+</body>
+</html>
